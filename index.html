@@ -676,6 +676,17 @@ function calcType() {
   };
 }
 
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwsZHLFeHvA26g5PQToM_ySNovq7nwzG68zLXD7ud9EMr2v0HdvPFSOMvs62MhvKhYsGw/exec';
+
+function sendToSheet(data) {
+  fetch(SHEET_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  }).catch(() => {});
+}
+
 function showResult() {
   const r = calcType();
   const t = types[r.code];
@@ -689,6 +700,16 @@ function showResult() {
   document.getElementById('val-kh').textContent = r.khV;
   document.getElementById('val-sp').textContent = r.spV;
   document.getElementById('val-dw').textContent = r.dwV;
+
+  // 구글 시트에 자동 전송
+  sendToSheet({
+    code: r.code,
+    name: t.name,
+    ie: r.ieV,
+    kh: r.khV,
+    sp: r.spV,
+    dw: r.dwV
+  });
 
   showScreen('screen-result');
 
